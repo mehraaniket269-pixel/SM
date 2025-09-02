@@ -1,0 +1,500 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BondFlow Pro - Modern Trading Platform</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        :root {
+            --primary-bg: #0a0e1a;
+            --secondary-bg: #1a1f3a;
+            --accent-bg: #2a2d5a;
+            --card-bg: #1e2139;
+            --border-color: #3a3f6b;
+            --primary-blue: #00d4ff;
+            --success-green: #00ff88;
+            --danger-red: #ff4757;
+            --warning-yellow: #ffa502;
+            --text-primary: #ffffff;
+            --text-secondary: #8892b0;
+            --text-muted: #64748b;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: linear-gradient(135deg, var(--primary-bg) 0%, var(--secondary-bg) 100%);
+            color: var(--text-primary);
+            overflow-x: hidden;
+            line-height: 1.6;
+        }
+
+        .app-container {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Enhanced Navigation */
+        .navbar {
+            background: linear-gradient(135deg, var(--secondary-bg) 0%, var(--accent-bg) 100%);
+            padding: 15px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.4);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid var(--border-color);
+        } 
+       .logo {
+            display: flex;
+            align-items: center;
+            font-size: 1.8rem;
+            font-weight: 800;
+            color: var(--primary-blue);
+            text-decoration: none;
+        }
+
+        .logo i {
+            margin-right: 12px;
+            font-size: 2rem;
+            background: linear-gradient(135deg, var(--primary-blue), #0099cc);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 30px;
+            align-items: center;
+        }
+
+        .nav-link {
+            color: var(--text-primary);
+            text-decoration: none;
+            padding: 12px 20px;
+            border-radius: 12px;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            cursor: pointer;
+            font-weight: 500;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .nav-link::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(0, 212, 255, 0.2), transparent);
+            transition: left 0.5s;
+        }
+
+        .nav-link:hover::before {
+            left: 100%;
+        }
+
+        .nav-link:hover, .nav-link.active {
+            background: rgba(0, 212, 255, 0.15);
+            color: var(--primary-blue);
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(0, 212, 255, 0.2);
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .wallet-status {
+            background: linear-gradient(135deg, #28a745, #20c997);
+            padding: 10px 18px;
+            border-radius: 25px;
+            font-size: 0.9rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 600;
+            box-shadow: 0 4px 15px rgba(40, 167, 69, 0.3);
+        }
+
+        .wallet-status:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(40, 167, 69, 0.4);
+        }
+
+        .notification-bell {
+            position: relative;
+            color: var(--text-secondary);
+            font-size: 1.2rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .notification-bell:hover {
+            color: var(--primary-blue);
+            transform: scale(1.1);
+        }
+
+        .notification-badge {
+            position: absolute;
+            top: -5px;
+            right: -5px;
+            background: var(--danger-red);
+            color: white;
+            border-radius: 50%;
+            width: 18px;
+            height: 18px;
+            font-size: 0.7rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+        }
+
+        /* Main Layout */
+        .main-container {
+            display: grid;
+            grid-template-columns: 1fr 380px;
+            gap: 25px;
+            padding: 25px;
+            flex: 1;
+            min-height: calc(100vh - 80px);
+        }
+
+        .trading-area {
+            display: grid;
+            grid-template-rows: auto 1fr auto;
+            gap: 25px;
+        }
+
+        /* Enhanced Market Header */
+        .market-header {
+            background: linear-gradient(135deg, var(--card-bg) 0%, var(--accent-bg) 100%);
+            padding: 30px;
+            border-radius: 20px;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 25px;
+            border: 1px solid var(--border-color);
+            box-shadow: 0 10px 40px rgba(0,0,0,0.3);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .market-header::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, var(--primary-blue), var(--success-green), var(--warning-yellow), var(--danger-red));
+        }
+
+        .market-stat {
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            padding: 15px;
+            border-radius: 15px;
+            position: relative;
+        }
+
+        .market-stat:hover {
+            transform: translateY(-5px);
+            background: rgba(0, 212, 255, 0.05);
+            box-shadow: 0 10px 30px rgba(0, 212, 255, 0.1);
+        }
+
+        .market-stat-value {
+            font-size: 2.2rem;
+            font-weight: 800;
+            color: var(--primary-blue);
+            margin-bottom: 8px;
+            background: linear-gradient(135deg, var(--primary-blue), #0099cc);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .market-stat-label {
+            color: var(--text-secondary);
+            font-size: 0.95rem;
+            font-weight: 500;
+            margin-bottom: 5px;
+        }
+
+        .market-stat-change {
+            font-size: 0.85rem;
+            font-weight: 700;
+            padding: 4px 8px;
+            border-radius: 8px;
+            display: inline-block;
+        }
+
+        .positive { 
+            color: var(--success-green);
+            background: rgba(0, 255, 136, 0.1);
+        }
+        
+        .negative { 
+            color: var(--danger-red);
+            background: rgba(255, 71, 87, 0.1);
+        }
+
+        /* Trading Main Area */
+        .trading-main {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 25px;
+        }
+
+        .section {
+            background: linear-gradient(135deg, var(--card-bg) 0%, var(--accent-bg) 100%);
+            border-radius: 20px;
+            padding: 30px;
+            border: 1px solid var(--border-color);
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+            backdrop-filter: blur(10px);
+        }
+
+        .section-title {
+            font-size: 1.4rem;
+            font-weight: 700;
+            margin-bottom: 25px;
+            color: var(--primary-blue);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .section-title i {
+            font-size: 1.2rem;
+            padding: 8px;
+            background: linear-gradient(135deg, var(--primary-blue), #0099cc);
+            border-radius: 10px;
+            color: white;
+        }
+
+        /* Enhanced Bonds Grid */
+        .bonds-grid {
+            display: grid;
+            gap: 20px;
+            max-height: 600px;
+            overflow-y: auto;
+            padding-right: 10px;
+        }
+
+        .bonds-grid::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .bonds-grid::-webkit-scrollbar-track {
+            background: var(--primary-bg);
+            border-radius: 3px;
+        }
+
+        .bonds-grid::-webkit-scrollbar-thumb {
+            background: var(--primary-blue);
+            border-radius: 3px;
+        }
+
+        .bond-card {
+            background: linear-gradient(135deg, var(--accent-bg) 0%, var(--card-bg) 100%);
+            border: 2px solid var(--border-color);
+            border-radius: 16px;
+            padding: 25px;
+            cursor: pointer;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .bond-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(0, 212, 255, 0.1), transparent);
+            transition: left 0.6s;
+        }
+
+        .bond-card:hover::before {
+            left: 100%;
+        }
+
+        .bond-card:hover {
+            border-color: var(--primary-blue);
+            transform: translateY(-5px);
+            box-shadow: 0 15px 40px rgba(0, 212, 255, 0.3);
+        }
+
+        .bond-card.selected {
+            border-color: var(--primary-blue);
+            background: linear-gradient(135deg, rgba(0, 212, 255, 0.1) 0%, var(--card-bg) 100%);
+            box-shadow: 0 12px 35px rgba(0, 212, 255, 0.4);
+        }
+
+        .bond-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .bond-issuer {
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+
+        .bond-rating {
+            background: linear-gradient(135deg, var(--primary-blue), #0099cc);
+            color: white;
+            padding: 8px 15px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 700;
+            box-shadow: 0 4px 15px rgba(0, 212, 255, 0.3);
+        }
+
+        .bond-metrics {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+
+        .bond-metric {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 0;
+            border-bottom: 1px solid rgba(58, 63, 107, 0.3);
+        }
+
+        .metric-label {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+            font-weight: 500;
+        }
+
+        .metric-value {
+            color: var(--text-primary);
+            font-weight: 700;
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <!-- Enhanced Navigation -->
+        <nav class="navbar">
+            <a href="#" class="logo">
+                <i class="fas fa-chart-line"></i>
+                BondFlow Pro
+            </a>
+            <div class="nav-links">
+                <a href="#" class="nav-link active" data-section="trading">
+                    <i class="fas fa-exchange-alt"></i> Trading
+                </a>
+                <a href="#" class="nav-link" data-section="portfolio">
+                    <i class="fas fa-briefcase"></i> Portfolio
+                </a>
+                <a href="#" class="nav-link" data-section="analytics">
+                    <i class="fas fa-chart-bar"></i> Analytics
+                </a>
+                <a href="#" class="nav-link" data-section="pools">
+                    <i class="fas fa-swimming-pool"></i> AMM Pools
+                </a>
+            </div>
+            <div class="user-info">
+                <div class="notification-bell">
+                    <i class="fas fa-bell"></i>
+                    <span class="notification-badge">3</span>
+                </div>
+                <div class="wallet-status">
+                    <i class="fas fa-wallet"></i>
+                    <span id="walletAddress">0x1234...5678</span>
+                </div>
+            </div>
+        </nav>
+
+        <!-- Main Container -->
+        <div class="main-container">
+            <!-- Trading Area -->
+            <div class="trading-area">
+                <!-- Enhanced Market Header -->
+                <div class="market-header">
+                    <div class="market-stat">
+                        <div class="market-stat-value" id="totalMarketCap">$1.5B</div>
+                        <div class="market-stat-label">Total Market Cap</div>
+                        <div class="market-stat-change positive">+2.4%</div>
+                    </div>
+                    <div class="market-stat">
+                        <div class="market-stat-value" id="volume24h">$25M</div>
+                        <div class="market-stat-label">24h Volume</div>
+                        <div class="market-stat-change positive">+15.2%</div>
+                    </div>
+                    <div class="market-stat">
+                        <div class="market-stat-value" id="activeBonds">150</div>
+                        <div class="market-stat-label">Active Bonds</div>
+                        <div class="market-stat-change positive">+3</div>
+                    </div>
+                    <div class="market-stat">
+                        <div class="market-stat-value" id="avgYield">4.25%</div>
+                        <div class="market-stat-label">Average Yield</div>
+                        <div class="market-stat-change negative">-0.1%</div>
+                    </div>
+                </div>
+
+                <!-- Trading Main -->
+                <div class="trading-main">
+                    <!-- Bonds Section -->
+                    <div class="section">
+                        <div class="section-title">
+                            <i class="fas fa-coins"></i>
+                            Available Bonds
+                        </div>
+                        <div class="bonds-grid" id="bondsGrid">
+                            <div class="loading">
+                                <div class="spinner"></div>
+                                Loading bonds...
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Order Book Section -->
+                    <div class="section">
+                        <div class="section-title">
+                            <i class="fas fa-list-alt"></i>
+                            Order Book
+                            <span id="selectedBondName" style="color: var(--text-secondary); font-size: 0.9rem; margin-left: 10px;">Select a bond</span>
+                        </div>
+                        <div class="orderbook" id="orderbook">
+                            <div style="text-align: center; color: var(--text-secondary); padding: 40px;">
+                                <i class="fas fa-mouse-pointer" style="font-size: 2rem; margin-bottom: 15px; opacity: 0.5;"></i>
+                                <p>Select a bond to view order book</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

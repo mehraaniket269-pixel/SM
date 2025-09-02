@@ -1,0 +1,1213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BondFlow Pro - Professional Bond Trading Platform</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: #0a0e1a;
+            color: #ffffff;
+            overflow-x: hidden;
+        }
+        
+        .navbar {
+            background: linear-gradient(135deg, #1a1f3a 0%, #2d3561 100%);
+            padding: 15px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+        
+        .logo {
+            display: flex;
+            align-items: center;
+            font-size: 1.8rem;
+            font-weight: bold;
+            color: #00d4ff;
+        }
+        
+        .logo i {
+            margin-right: 10px;
+            font-size: 2rem;
+        }
+        
+        .nav-links {
+            display: flex;
+            gap: 30px;
+        }
+        
+        .nav-link {
+            color: #ffffff;
+            text-decoration: none;
+            padding: 10px 20px;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+        
+        .nav-link:hover, .nav-link.active {
+            background: rgba(0, 212, 255, 0.2);
+            color: #00d4ff;
+        }
+        
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        .wallet-status {
+            background: #28a745;
+            padding: 8px 15px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .main-container {
+            display: grid;
+            grid-template-columns: 1fr 350px;
+            gap: 20px;
+            padding: 20px;
+            min-height: calc(100vh - 80px);
+        }
+        
+        .trading-area {
+            display: grid;
+            grid-template-rows: auto 1fr auto;
+            gap: 20px;
+        }
+        
+        .market-header {
+            background: linear-gradient(135deg, #1e2139 0%, #2a2d5a 100%);
+            padding: 25px;
+            border-radius: 15px;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+        }
+        
+        .market-stat {
+            text-align: center;
+        }
+        
+        .market-stat-value {
+            font-size: 2rem;
+            font-weight: bold;
+            color: #00d4ff;
+            margin-bottom: 5px;
+        }
+        
+        .market-stat-label {
+            color: #8892b0;
+            font-size: 0.9rem;
+        }
+        
+        .market-stat-change {
+            font-size: 0.8rem;
+            margin-top: 5px;
+        }
+        
+        .positive { color: #00ff88; }
+        .negative { color: #ff4757; }
+        
+        .trading-main {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+        
+        .bonds-section, .orderbook-section {
+            background: #1a1f3a;
+            border-radius: 15px;
+            padding: 25px;
+            height: fit-content;
+        }
+        
+        .section-title {
+            font-size: 1.3rem;
+            font-weight: bold;
+            margin-bottom: 20px;
+            color: #00d4ff;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .bonds-grid {
+            display: grid;
+            gap: 15px;
+            max-height: 600px;
+            overflow-y: auto;
+        }
+        
+        .bond-card {
+            background: linear-gradient(135deg, #2a2d5a 0%, #1e2139 100%);
+            border: 1px solid #3a3f6b;
+            border-radius: 12px;
+            padding: 20px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+        
+        .bond-card:hover {
+            border-color: #00d4ff;
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(0, 212, 255, 0.2);
+        }
+        
+        .bond-card.selected {
+            border-color: #00d4ff;
+            background: linear-gradient(135deg, #003d5c 0%, #1e2139 100%);
+        }
+        
+        .bond-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+        
+        .bond-issuer {
+            font-size: 1.1rem;
+            font-weight: bold;
+            color: #ffffff;
+        }
+        
+        .bond-rating {
+            background: linear-gradient(135deg, #00d4ff, #0099cc);
+            color: white;
+            padding: 4px 10px;
+            border-radius: 15px;
+            font-size: 0.8rem;
+            font-weight: bold;
+        }
+        
+        .bond-metrics {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+        
+        .bond-metric {
+            display: flex;
+            justify-content: space-between;
+            padding: 5px 0;
+        }
+        
+        .metric-label {
+            color: #8892b0;
+            font-size: 0.9rem;
+        }
+        
+        .metric-value {
+            color: #ffffff;
+            font-weight: 600;
+        }
+        
+        .orderbook {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-top: 20px;
+        }
+        
+        .orderbook-side {
+            background: #0f1419;
+            border-radius: 10px;
+            padding: 15px;
+        }
+        
+        .orderbook-title {
+            font-weight: bold;
+            margin-bottom: 15px;
+            text-align: center;
+        }
+        
+        .bids-title { color: #00ff88; }
+        .asks-title { color: #ff4757; }
+        
+        .order-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            padding: 8px 0;
+            border-bottom: 1px solid #2a2d5a;
+            font-size: 0.9rem;
+        }
+        
+        .order-price.bid { color: #00ff88; }
+        .order-price.ask { color: #ff4757; }
+        .order-quantity { color: #8892b0; }
+        
+        .sidebar {
+            display: grid;
+            grid-template-rows: auto auto 1fr;
+            gap: 20px;
+        }
+        
+        .trading-panel {
+            background: #1a1f3a;
+            border-radius: 15px;
+            padding: 25px;
+        }
+        
+        .trade-tabs {
+            display: flex;
+            margin-bottom: 20px;
+            background: #0f1419;
+            border-radius: 8px;
+            padding: 4px;
+        }
+        
+        .trade-tab {
+            flex: 1;
+            padding: 10px;
+            text-align: center;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .trade-tab.active {
+            background: #00d4ff;
+            color: #0a0e1a;
+            font-weight: bold;
+        }
+        
+        .trade-form {
+            display: grid;
+            gap: 15px;
+        }
+        
+        .form-group {
+            display: grid;
+            gap: 8px;
+        }
+        
+        .form-label {
+            color: #8892b0;
+            font-size: 0.9rem;
+            font-weight: 500;
+        }
+        
+        .form-input {
+            background: #0f1419;
+            border: 1px solid #3a3f6b;
+            border-radius: 8px;
+            padding: 12px;
+            color: #ffffff;
+            font-size: 1rem;
+        }
+        
+        .form-input:focus {
+            outline: none;
+            border-color: #00d4ff;
+            box-shadow: 0 0 0 2px rgba(0, 212, 255, 0.2);
+        }
+        
+        .trade-button {
+            background: linear-gradient(135deg, #00d4ff, #0099cc);
+            color: white;
+            border: none;
+            padding: 15px;
+            border-radius: 10px;
+            font-size: 1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .trade-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(0, 212, 255, 0.3);
+        }
+        
+        .trade-button.sell {
+            background: linear-gradient(135deg, #ff4757, #cc3a4a);
+        }
+        
+        .portfolio-section {
+            background: #1a1f3a;
+            border-radius: 15px;
+            padding: 25px;
+        }
+        
+        .portfolio-summary {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+        
+        .portfolio-stat {
+            background: #0f1419;
+            padding: 15px;
+            border-radius: 10px;
+            text-align: center;
+        }
+        
+        .portfolio-value {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: #00d4ff;
+        }
+        
+        .portfolio-label {
+            color: #8892b0;
+            font-size: 0.9rem;
+            margin-top: 5px;
+        }
+        
+        .holdings-list {
+            max-height: 300px;
+            overflow-y: auto;
+        }
+        
+        .holding-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 0;
+            border-bottom: 1px solid #2a2d5a;
+        }
+        
+        .holding-info {
+            display: grid;
+            gap: 4px;
+        }
+        
+        .holding-issuer {
+            font-weight: 600;
+            color: #ffffff;
+        }
+        
+        .holding-details {
+            font-size: 0.8rem;
+            color: #8892b0;
+        }
+        
+        .holding-value {
+            text-align: right;
+        }
+        
+        .holding-amount {
+            font-weight: bold;
+            color: #ffffff;
+        }
+        
+        .holding-pnl {
+            font-size: 0.8rem;
+        }
+        
+        .chart-container {
+            background: #1a1f3a;
+            border-radius: 15px;
+            padding: 25px;
+            margin-top: 20px;
+            height: 400px;
+        }
+        
+        .loading {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 200px;
+            color: #8892b0;
+        }
+        
+        .spinner {
+            border: 3px solid #2a2d5a;
+            border-top: 3px solid #00d4ff;
+            border-radius: 50%;
+            width: 30px;
+            height: 30px;
+            animation: spin 1s linear infinite;
+            margin-right: 15px;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        .notification {
+            position: fixed;
+            top: 100px;
+            right: 30px;
+            background: #1a1f3a;
+            border: 1px solid #00d4ff;
+            border-radius: 10px;
+            padding: 15px 20px;
+            max-width: 300px;
+            z-index: 1001;
+            transform: translateX(400px);
+            transition: transform 0.3s ease;
+        }
+        
+        .notification.show {
+            transform: translateX(0);
+        }
+        
+        .notification.success {
+            border-color: #00ff88;
+        }
+        
+        .notification.error {
+            border-color: #ff4757;
+        }
+        
+        .ai-insights {
+            background: linear-gradient(135deg, #2d1b69 0%, #1a1f3a 100%);
+            border: 1px solid #6c5ce7;
+            border-radius: 15px;
+            padding: 20px;
+            margin-top: 20px;
+        }
+        
+        .ai-title {
+            color: #6c5ce7;
+            font-weight: bold;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .ai-recommendation {
+            background: rgba(108, 92, 231, 0.1);
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 10px;
+        }
+        
+        .recommendation-text {
+            color: #ffffff;
+            margin-bottom: 8px;
+        }
+        
+        .confidence-score {
+            color: #6c5ce7;
+            font-size: 0.9rem;
+        }
+        
+        @media (max-width: 1200px) {
+            .main-container {
+                grid-template-columns: 1fr;
+            }
+            
+            .trading-main {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .navbar {
+                padding: 10px 15px;
+            }
+            
+            .nav-links {
+                display: none;
+            }
+            
+            .main-container {
+                padding: 10px;
+                gap: 15px;
+            }
+            
+            .market-header {
+                grid-template-columns: 1fr 1fr;
+                gap: 15px;
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="logo">
+            <i class="fas fa-chart-line"></i>
+            BondFlow Pro
+        </div>
+        <div class="nav-links">
+            <a href="#" class="nav-link active" data-section="trading">Trading</a>
+            <a href="#" class="nav-link" data-section="portfolio">Portfolio</a>
+            <a href="#" class="nav-link" data-section="analytics">Analytics</a>
+            <a href="#" class="nav-link" data-section="pools">AMM Pools</a>
+        </div>
+        <div class="user-info">
+            <div class="wallet-status">
+                <i class="fas fa-wallet"></i>
+                <span id="walletAddress">0x1234...5678</span>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Container -->
+    <div class="main-container">
+        <!-- Trading Area -->
+        <div class="trading-area">
+            <!-- Market Header -->
+            <div class="market-header">
+                <div class="market-stat">
+                    <div class="market-stat-value" id="totalMarketCap">$1.5B</div>
+                    <div class="market-stat-label">Total Market Cap</div>
+                    <div class="market-stat-change positive">+2.4%</div>
+                </div>
+                <div class="market-stat">
+                    <div class="market-stat-value" id="volume24h">$25M</div>
+                    <div class="market-stat-label">24h Volume</div>
+                    <div class="market-stat-change positive">+15.2%</div>
+                </div>
+                <div class="market-stat">
+                    <div class="market-stat-value" id="activeBonds">150</div>
+                    <div class="market-stat-label">Active Bonds</div>
+                    <div class="market-stat-change positive">+3</div>
+                </div>
+                <div class="market-stat">
+                    <div class="market-stat-value" id="avgYield">4.25%</div>
+                    <div class="market-stat-label">Average Yield</div>
+                    <div class="market-stat-change negative">-0.1%</div>
+                </div>
+            </div>
+
+            <!-- Trading Main -->
+            <div class="trading-main">
+                <!-- Bonds Section -->
+                <div class="bonds-section">
+                    <div class="section-title">
+                        <i class="fas fa-coins"></i>
+                        Available Bonds
+                    </div>
+                    <div class="bonds-grid" id="bondsGrid">
+                        <div class="loading">
+                            <div class="spinner"></div>
+                            Loading bonds...
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Order Book Section -->
+                <div class="orderbook-section">
+                    <div class="section-title">
+                        <i class="fas fa-list-alt"></i>
+                        Order Book
+                        <span id="selectedBondName" style="color: #8892b0; font-size: 0.9rem; margin-left: 10px;">Select a bond</span>
+                    </div>
+                    <div class="orderbook" id="orderbook">
+                        <div class="orderbook-side">
+                            <div class="orderbook-title bids-title">Bids</div>
+                            <div id="bidsContainer">
+                                <div style="text-align: center; color: #8892b0; padding: 20px;">
+                                    Select a bond to view order book
+                                </div>
+                            </div>
+                        </div>
+                        <div class="orderbook-side">
+                            <div class="orderbook-title asks-title">Asks</div>
+                            <div id="asksContainer">
+                                <div style="text-align: center; color: #8892b0; padding: 20px;">
+                                    Select a bond to view order book
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Price Chart -->
+            <div class="chart-container">
+                <div class="section-title">
+                    <i class="fas fa-chart-area"></i>
+                    Price Chart
+                    <span id="chartBondName" style="color: #8892b0; font-size: 0.9rem; margin-left: 10px;">Select a bond</span>
+                </div>
+                <canvas id="priceChart" width="400" height="200"></canvas>
+            </div>
+        </div>
+
+        <!-- Sidebar -->
+        <div class="sidebar">
+            <!-- Trading Panel -->
+            <div class="trading-panel">
+                <div class="section-title">
+                    <i class="fas fa-exchange-alt"></i>
+                    Trade
+                </div>
+                
+                <div class="trade-tabs">
+                    <div class="trade-tab active" data-tab="buy">Buy</div>
+                    <div class="trade-tab" data-tab="sell">Sell</div>
+                </div>
+
+                <form class="trade-form" id="tradeForm">
+                    <div class="form-group">
+                        <label class="form-label">Selected Bond</label>
+                        <input type="text" class="form-input" id="selectedBond" readonly placeholder="Select a bond first">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">Order Type</label>
+                        <select class="form-input" id="orderType">
+                            <option value="market">Market Order</option>
+                            <option value="limit">Limit Order</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">Quantity (Tokens)</label>
+                        <input type="number" class="form-input" id="quantity" placeholder="0" min="1">
+                    </div>
+                    
+                    <div class="form-group" id="priceGroup">
+                        <label class="form-label">Price ($)</label>
+                        <input type="number" class="form-input" id="price" placeholder="0.00" step="0.01">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">Total Amount</label>
+                        <input type="text" class="form-input" id="totalAmount" readonly placeholder="$0.00">
+                    </div>
+                    
+                    <button type="submit" class="trade-button" id="tradeButton">
+                        <i class="fas fa-shopping-cart"></i>
+                        Place Buy Order
+                    </button>
+                </form>
+            </div>
+
+            <!-- Portfolio Section -->
+            <div class="portfolio-section">
+                <div class="section-title">
+                    <i class="fas fa-briefcase"></i>
+                    Portfolio
+                </div>
+                
+                <div class="portfolio-summary">
+                    <div class="portfolio-stat">
+                        <div class="portfolio-value" id="portfolioValue">$50,000</div>
+                        <div class="portfolio-label">Total Value</div>
+                    </div>
+                    <div class="portfolio-stat">
+                        <div class="portfolio-value positive" id="portfolioPnL">+$2,500</div>
+                        <div class="portfolio-label">P&L (5.26%)</div>
+                    </div>
+                </div>
+                
+                <div class="holdings-list" id="holdingsList">
+                    <div class="loading">
+                        <div class="spinner"></div>
+                        Loading portfolio...
+                    </div>
+                </div>
+            </div>
+
+            <!-- AI Insights -->
+            <div class="ai-insights">
+                <div class="ai-title">
+                    <i class="fas fa-brain"></i>
+                    AI Trading Insights
+                </div>
+                <div id="aiRecommendations">
+                    <div class="ai-recommendation">
+                        <div class="recommendation-text">
+                            Apple bonds showing strong momentum. Consider increasing position.
+                        </div>
+                        <div class="confidence-score">Confidence: 87%</div>
+                    </div>
+                    <div class="ai-recommendation">
+                        <div class="recommendation-text">
+                            Technology sector yields trending upward. Optimal entry point detected.
+                        </div>
+                        <div class="confidence-score">Confidence: 92%</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Notification -->
+    <div class="notification" id="notification">
+        <div id="notificationContent"></div>
+    </div>
+
+    <script>
+        // Global variables
+        let selectedBond = null;
+        let currentTradeType = 'buy';
+        let priceChart = null;
+        const API_BASE = 'http://localhost:3001';
+
+        // Initialize the application
+        document.addEventListener('DOMContentLoaded', function() {
+            initializeApp();
+            setupEventListeners();
+            startRealTimeUpdates();
+        });
+
+        // Initialize application
+        async function initializeApp() {
+            await loadMarketData();
+            await loadBonds();
+            await loadPortfolio();
+            initializePriceChart();
+        }
+
+        // Setup event listeners
+        function setupEventListeners() {
+            // Trade tabs
+            document.querySelectorAll('.trade-tab').forEach(tab => {
+                tab.addEventListener('click', function() {
+                    switchTradeTab(this.dataset.tab);
+                });
+            });
+
+            // Order type change
+            document.getElementById('orderType').addEventListener('change', function() {
+                togglePriceInput(this.value);
+            });
+
+            // Quantity and price inputs
+            document.getElementById('quantity').addEventListener('input', calculateTotal);
+            document.getElementById('price').addEventListener('input', calculateTotal);
+
+            // Trade form submission
+            document.getElementById('tradeForm').addEventListener('submit', handleTradeSubmit);
+
+            // Navigation
+            document.querySelectorAll('.nav-link').forEach(link => {
+                link.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    switchSection(this.dataset.section);
+                });
+            });
+        }
+
+        // Load market data
+        async function loadMarketData() {
+            try {
+                const response = await fetch(`${API_BASE}/api/v1/market-data`);
+                const data = await response.json();
+                
+                if (data.success) {
+                    const overview = data.data.overview;
+                    document.getElementById('totalMarketCap').textContent = 
+                        `$${(overview.totalMarketCap / 1000000000).toFixed(1)}B`;
+                    document.getElementById('volume24h').textContent = 
+                        `$${(overview.totalVolume24h / 1000000).toFixed(0)}M`;
+                    document.getElementById('activeBonds').textContent = overview.activeBonds;
+                    document.getElementById('avgYield').textContent = `${overview.averageYield}%`;
+                }
+            } catch (error) {
+                console.error('Failed to load market data:', error);
+            }
+        }
+
+        // Load bonds
+        async function loadBonds() {
+            try {
+                const response = await fetch(`${API_BASE}/api/v1/bonds`);
+                const data = await response.json();
+                
+                if (data.success && data.data.bonds) {
+                    renderBonds(data.data.bonds);
+                }
+            } catch (error) {
+                console.error('Failed to load bonds:', error);
+                document.getElementById('bondsGrid').innerHTML = 
+                    '<div style="color: #ff4757; text-align: center; padding: 20px;">Failed to load bonds</div>';
+            }
+        }
+
+        // Render bonds
+        function renderBonds(bonds) {
+            const bondsGrid = document.getElementById('bondsGrid');
+            bondsGrid.innerHTML = bonds.map(bond => `
+                <div class="bond-card" data-bond-id="${bond.id}" onclick="selectBond('${bond.id}')">
+                    <div class="bond-header">
+                        <div class="bond-issuer">${bond.issuer}</div>
+                        <div class="bond-rating">${bond.creditRating}</div>
+                    </div>
+                    <div class="bond-metrics">
+                        <div class="bond-metric">
+                            <span class="metric-label">Price</span>
+                            <span class="metric-value">$${bond.currentPrice.toFixed(2)}</span>
+                        </div>
+                        <div class="bond-metric">
+                            <span class="metric-label">Yield</span>
+                            <span class="metric-value">${bond.yield}%</span>
+                        </div>
+                        <div class="bond-metric">
+                            <span class="metric-label">Coupon</span>
+                            <span class="metric-value">${bond.couponRate}%</span>
+                        </div>
+                        <div class="bond-metric">
+                            <span class="metric-label">Maturity</span>
+                            <span class="metric-value">${bond.maturityDate}</span>
+                        </div>
+                        <div class="bond-metric">
+                            <span class="metric-label">Volume</span>
+                            <span class="metric-value">$${(bond.volume24h / 1000000).toFixed(1)}M</span>
+                        </div>
+                        <div class="bond-metric">
+                            <span class="metric-label">Available</span>
+                            <span class="metric-value">${(bond.availableTokens / 1000).toFixed(0)}K</span>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // Select bond
+        async function selectBond(bondId) {
+            // Update UI
+            document.querySelectorAll('.bond-card').forEach(card => {
+                card.classList.remove('selected');
+            });
+            document.querySelector(`[data-bond-id="${bondId}"]`).classList.add('selected');
+
+            // Get bond data
+            try {
+                const response = await fetch(`${API_BASE}/api/v1/bonds/${bondId}`);
+                const data = await response.json();
+                
+                if (data.success) {
+                    selectedBond = data.data.bond;
+                    updateSelectedBondUI();
+                    await loadOrderBook(bondId);
+                    updatePriceChart(bondId);
+                }
+            } catch (error) {
+                console.error('Failed to load bond details:', error);
+            }
+        }
+
+        // Update selected bond UI
+        function updateSelectedBondUI() {
+            if (!selectedBond) return;
+
+            document.getElementById('selectedBond').value = selectedBond.issuer;
+            document.getElementById('selectedBondName').textContent = selectedBond.issuer;
+            document.getElementById('chartBondName').textContent = selectedBond.issuer;
+            document.getElementById('price').value = selectedBond.currentPrice.toFixed(2);
+            
+            calculateTotal();
+        }
+
+        // Load order book
+        async function loadOrderBook(bondId) {
+            try {
+                const response = await fetch(`${API_BASE}/api/v1/trading/orderbook/${bondId}`);
+                const data = await response.json();
+                
+                if (data.success) {
+                    renderOrderBook(data.data.orderBook);
+                }
+            } catch (error) {
+                console.error('Failed to load order book:', error);
+            }
+        }
+
+        // Render order book
+        function renderOrderBook(orderBook) {
+            const bidsContainer = document.getElementById('bidsContainer');
+            const asksContainer = document.getElementById('asksContainer');
+
+            bidsContainer.innerHTML = orderBook.bids.map(bid => `
+                <div class="order-row">
+                    <div class="order-price bid">$${bid.price.toFixed(2)}</div>
+                    <div class="order-quantity">${bid.quantity}</div>
+                </div>
+            `).join('');
+
+            asksContainer.innerHTML = orderBook.asks.map(ask => `
+                <div class="order-row">
+                    <div class="order-price ask">$${ask.price.toFixed(2)}</div>
+                    <div class="order-quantity">${ask.quantity}</div>
+                </div>
+            `).join('');
+        }
+
+        // Load portfolio
+        async function loadPortfolio() {
+            try {
+                const response = await fetch(`${API_BASE}/api/v1/portfolio`);
+                const data = await response.json();
+                
+                if (data.success) {
+                    renderPortfolio(data.data);
+                }
+            } catch (error) {
+                console.error('Failed to load portfolio:', error);
+            }
+        }
+
+        // Render portfolio
+        function renderPortfolio(portfolio) {
+            const overview = portfolio.overview;
+            
+            document.getElementById('portfolioValue').textContent = 
+                `$${overview.totalValue.toLocaleString()}`;
+            
+            const pnlElement = document.getElementById('portfolioPnL');
+            const pnlSign = overview.totalPnL >= 0 ? '+' : '';
+            pnlElement.textContent = `${pnlSign}$${overview.totalPnL.toLocaleString()}`;
+            pnlElement.className = `portfolio-value ${overview.totalPnL >= 0 ? 'positive' : 'negative'}`;
+
+            const holdingsList = document.getElementById('holdingsList');
+            holdingsList.innerHTML = portfolio.holdings.map(holding => `
+                <div class="holding-item">
+                    <div class="holding-info">
+                        <div class="holding-issuer">${holding.issuer}</div>
+                        <div class="holding-details">${holding.quantity} tokens • ${holding.yield}% yield</div>
+                    </div>
+                    <div class="holding-value">
+                        <div class="holding-amount">$${holding.value.toLocaleString()}</div>
+                        <div class="holding-pnl ${holding.pnl >= 0 ? 'positive' : 'negative'}">
+                            ${holding.pnl >= 0 ? '+' : ''}${holding.pnlPercentage.toFixed(2)}%
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // Initialize price chart
+        function initializePriceChart() {
+            const ctx = document.getElementById('priceChart').getContext('2d');
+            priceChart = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: [],
+                    datasets: [{
+                        label: 'Price',
+                        data: [],
+                        borderColor: '#00d4ff',
+                        backgroundColor: 'rgba(0, 212, 255, 0.1)',
+                        borderWidth: 2,
+                        fill: true,
+                        tension: 0.4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            display: false
+                        }
+                    },
+                    scales: {
+                        x: {
+                            grid: {
+                                color: '#2a2d5a'
+                            },
+                            ticks: {
+                                color: '#8892b0'
+                            }
+                        },
+                        y: {
+                            grid: {
+                                color: '#2a2d5a'
+                            },
+                            ticks: {
+                                color: '#8892b0'
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        // Update price chart
+        function updatePriceChart(bondId) {
+            // Generate mock price data
+            const labels = [];
+            const prices = [];
+            const basePrice = selectedBond ? selectedBond.currentPrice : 1000;
+            
+            for (let i = 29; i >= 0; i--) {
+                const date = new Date();
+                date.setDate(date.getDate() - i);
+                labels.push(date.toLocaleDateString());
+                prices.push(basePrice + (Math.random() - 0.5) * 50);
+            }
+
+            priceChart.data.labels = labels;
+            priceChart.data.datasets[0].data = prices;
+            priceChart.update();
+        }
+
+        // Switch trade tab
+        function switchTradeTab(type) {
+            currentTradeType = type;
+            
+            document.querySelectorAll('.trade-tab').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            document.querySelector(`[data-tab="${type}"]`).classList.add('active');
+
+            const button = document.getElementById('tradeButton');
+            if (type === 'buy') {
+                button.innerHTML = '<i class="fas fa-shopping-cart"></i> Place Buy Order';
+                button.className = 'trade-button';
+            } else {
+                button.innerHTML = '<i class="fas fa-hand-holding-usd"></i> Place Sell Order';
+                button.className = 'trade-button sell';
+            }
+        }
+
+        // Toggle price input
+        function togglePriceInput(orderType) {
+            const priceGroup = document.getElementById('priceGroup');
+            if (orderType === 'market') {
+                priceGroup.style.display = 'none';
+                if (selectedBond) {
+                    document.getElementById('price').value = selectedBond.currentPrice.toFixed(2);
+                }
+            } else {
+                priceGroup.style.display = 'grid';
+            }
+            calculateTotal();
+        }
+
+        // Calculate total
+        function calculateTotal() {
+            const quantity = parseFloat(document.getElementById('quantity').value) || 0;
+            const price = parseFloat(document.getElementById('price').value) || 0;
+            const total = quantity * price;
+            
+            document.getElementById('totalAmount').value = total > 0 ? `$${total.toFixed(2)}` : '$0.00';
+        }
+
+        // Handle trade submit
+        async function handleTradeSubmit(e) {
+            e.preventDefault();
+            
+            if (!selectedBond) {
+                showNotification('Please select a bond first', 'error');
+                return;
+            }
+
+            const quantity = parseFloat(document.getElementById('quantity').value);
+            const price = parseFloat(document.getElementById('price').value);
+            
+            if (!quantity || quantity <= 0) {
+                showNotification('Please enter a valid quantity', 'error');
+                return;
+            }
+
+            if (!price || price <= 0) {
+                showNotification('Please enter a valid price', 'error');
+                return;
+            }
+
+            // Simulate trade execution
+            const tradeData = {
+                bondId: selectedBond.id,
+                type: currentTradeType.toUpperCase(),
+                quantity: quantity,
+                price: price,
+                orderType: document.getElementById('orderType').value
+            };
+
+            try {
+                // Simulate API call delay
+                await new Promise(resolve => setTimeout(resolve, 1000));
+                
+                showNotification(
+                    `${currentTradeType === 'buy' ? 'Buy' : 'Sell'} order placed successfully!`, 
+                    'success'
+                );
+                
+                // Reset form
+                document.getElementById('quantity').value = '';
+                calculateTotal();
+                
+                // Refresh portfolio
+                await loadPortfolio();
+                
+            } catch (error) {
+                showNotification('Failed to place order. Please try again.', 'error');
+            }
+        }
+
+        // Show notification
+        function showNotification(message, type = 'info') {
+            const notification = document.getElementById('notification');
+            const content = document.getElementById('notificationContent');
+            
+            content.textContent = message;
+            notification.className = `notification ${type} show`;
+            
+            setTimeout(() => {
+                notification.classList.remove('show');
+            }, 3000);
+        }
+
+        // Switch section
+        function switchSection(section) {
+            document.querySelectorAll('.nav-link').forEach(link => {
+                link.classList.remove('active');
+            });
+            document.querySelector(`[data-section="${section}"]`).classList.add('active');
+            
+            // Here you would show/hide different sections
+            showNotification(`Switched to ${section} section`, 'info');
+        }
+
+        // Start real-time updates
+        function startRealTimeUpdates() {
+            // Update market data every 10 seconds
+            setInterval(loadMarketData, 10000);
+            
+            // Update order book every 5 seconds if bond is selected
+            setInterval(() => {
+                if (selectedBond) {
+                    loadOrderBook(selectedBond.id);
+                }
+            }, 5000);
+            
+            // Update portfolio every 30 seconds
+            setInterval(loadPortfolio, 30000);
+        }
+
+        // Simulate real-time price updates
+        setInterval(() => {
+            if (selectedBond && priceChart) {
+                const currentData = priceChart.data.datasets[0].data;
+                const lastPrice = currentData[currentData.length - 1];
+                const newPrice = lastPrice + (Math.random() - 0.5) * 2;
+                
+                // Add new price point
+                currentData.push(newPrice);
+                priceChart.data.labels.push(new Date().toLocaleTimeString());
+                
+                // Keep only last 30 points
+                if (currentData.length > 30) {
+                    currentData.shift();
+                    priceChart.data.labels.shift();
+                }
+                
+                priceChart.update('none');
+            }
+        }, 2000);
+    </script>
+</body>
+</html>
