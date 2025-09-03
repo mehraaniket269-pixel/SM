@@ -302,4 +302,5 @@ This project is licensed under the MIT License - see the [LICENSE](LICENSE) file
 
 **Built with ❤️ by the BondFlow Pro Team**
 
-*Democratizing access to corporate bond markets through AI and blockchain technology.*
+*Democratizing access to corporate bond markets through AI and blockchain technology.*#   S M  
+ 
