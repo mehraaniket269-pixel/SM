@@ -3,7 +3,7 @@ import cors from 'cors';
 import { Request, Response } from 'express';
 
 const app = express();
-const PORT = process.env.PORT || 3001;
+const PORT = parseInt(process.env.PORT || '3001', 10);
 
 // Middleware
 app.use(cors({
@@ -329,7 +329,7 @@ app.use('*', (req: Request, res: Response) => {
 
 // Start server
 if (require.main === module) {
-  app.listen(PORT, () => {
+  app.listen(PORT, 'localhost', () => {
     console.log('\n🚀 ===== BondFlow Pro API Server Started =====');
     console.log(`📡 Server: http://localhost:${PORT}`);
     console.log(`📊 Health: http://localhost:${PORT}/health`);
