@@ -892,7 +892,7 @@
         let currentTradeType = 'buy';
         let priceChart = null;
         let isApiConnected = false;
-        const API_BASE = 'http://localhost:3001';
+        const API_BASE = window.location.origin;
 
         // Mock data for when API is not available
         const mockBonds = [

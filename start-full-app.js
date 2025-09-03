@@ -55,7 +55,7 @@ setTimeout(() => {
 
   // Serve the main application
   app.get('/', (req, res) => {
-    res.sendFile(path.join(__dirname, 'bondflow-pro-complete.html'));
+    res.sendFile(path.join(__dirname, 'bondflow-working.html'));
   });
 
   // Serve other demo pages

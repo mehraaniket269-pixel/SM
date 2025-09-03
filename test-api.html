@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>API Test</title>
+</head>
+<body>
+    <h1>BondFlow Pro API Test</h1>
+    <div id="results"></div>
+    
+    <script>
+    async function testAPI() {
+        const results = document.getElementById('results');
+        
+        try {
+            console.log('Testing API connection...');
+            const response = await fetch('http://localhost:3001/api/v1/market-data', {
+                method: 'GET',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                mode: 'cors'
+            });
+            
+            console.log('Response status:', response.status);
+            
+            if (!response.ok) {
+                throw new Error(`HTTP error! status: ${response.status}`);
+            }
+            
+            const data = await response.json();
+            console.log('Success:', data);
+            results.innerHTML = '<h2>API Working!</h2><pre>' + JSON.stringify(data, null, 2) + '</pre>';
+        } catch (error) {
+            console.error('API Error:', error);
+            results.innerHTML = '<h2>API Error:</h2><pre>' + error.message + '</pre>';
+        }
+    }
+    
+    // Test when page loads
+    document.addEventListener('DOMContentLoaded', testAPI);
+    </script>
+</body>
+</html>
